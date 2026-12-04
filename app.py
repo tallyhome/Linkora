@@ -796,11 +796,11 @@ def api_library_history_delete(item_id: int):
 def _payload_from_request() -> dict:
     data = request.get_json(silent=True) or {}
     theme = (data.get("theme") or "").strip()
-    if theme not in ("linkora", "lienlab", "alldebrid", "console"):
+    if theme not in ("linkora", "lienlab", "alldebrid", "nocturne", "console", "tableau"):
         theme = app_settings.load_settings().get("theme") or "linkora"
     if theme == "lienlab":
         theme = "linkora"
-    if theme not in ("linkora", "alldebrid", "console"):
+    if theme not in ("linkora", "alldebrid", "nocturne", "console", "tableau"):
         theme = "linkora"
     return {
         "source_url": (data.get("source_url") or data.get("url") or "").strip(),

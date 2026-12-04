@@ -1,0 +1,169 @@
+/* Thème Tableau — dashboard clair. Le squelette (sidebar, cartes) vient de data-shell. */
+
+html:not([data-theme="tableau"]) .tableau-only {
+  display: none;
+}
+
+html[data-theme="tableau"] {
+  --ink: #0f172a;
+  --ink-soft: #334155;
+  --muted: #64748b;
+  --line: #e6ebf2;
+  --line-strong: #d5deea;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-raised: #f8fafc;
+  --accent: #2563eb;
+  --accent-deep: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --danger: #e11d48;
+  --ok: #059669;
+  --ok-bg: rgba(5, 150, 105, 0.1);
+  --dead: #e11d48;
+  --dead-bg: rgba(225, 29, 72, 0.08);
+  --pending: #64748b;
+  --running: #2563eb;
+  --body-bg: #f3f6fb;
+  --radius: 16px;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: var(--font-body);
+  --logo-accent: #93c5fd;
+  --logo-spark: #dbeafe;
+  color-scheme: light;
+}
+
+html[data-theme="tableau"] .console-sidebar {
+  background: #0e1726;
+  border-right-color: #0e1726;
+}
+
+html[data-theme="tableau"] .console-brand-name,
+html[data-theme="tableau"] .console-status-title {
+  color: #f8fafc;
+}
+
+html[data-theme="tableau"] .console-brand-version {
+  color: #94a3b8;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="tableau"] .console-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+html[data-theme="tableau"] .console-nav-btn.is-active,
+html[data-theme="tableau"] .console-nav-btn.is-active .console-ico {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+html[data-theme="tableau"] .console-nav-badge {
+  background: #fff;
+  color: #1d4ed8;
+}
+
+html[data-theme="tableau"] .console-status-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="tableau"] .console-status-meta {
+  color: #94a3b8;
+}
+
+html[data-theme="tableau"] .site-header {
+  background: rgba(243, 246, 251, 0.92);
+  border-bottom-color: var(--line);
+  backdrop-filter: blur(10px);
+}
+
+html[data-theme="tableau"] .tableau-hello {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-height: 92px;
+  margin-bottom: 14px;
+  padding: 18px 22px;
+  border-radius: 18px;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.28), transparent 46%),
+    linear-gradient(110deg, #2563eb 0%, #4f46e5 48%, #7c3aed 100%);
+  box-shadow: 0 12px 28px rgba(37, 99, 235, 0.22);
+}
+
+html[data-theme="tableau"] .tableau-hello h2 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+html[data-theme="tableau"] .tableau-hello p {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.92rem;
+}
+
+html[data-theme="tableau"] .console-kpis {
+  grid-row: 2;
+}
+
+html[data-theme="tableau"] .console-kpi {
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="tableau"] #tab-extract.is-active {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-theme="tableau"] .extract-form {
+  grid-column: 1;
+  grid-row: 3;
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="tableau"] #tab-extract .results {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="tableau"] .queue-panel {
+  grid-column: 1;
+  grid-row: 5;
+  margin-top: 16px;
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="tableau"] #tab-extract .history-panel {
+  grid-column: 1;
+  grid-row: 6;
+  margin-top: 16px;
+  box-shadow: var(--shadow);
+}
+
+html[data-theme="tableau"] #tab-extract #form-error {
+  grid-column: 1;
+  grid-row: 7;
+}
+
+html[data-theme="tableau"] .extract-form,
+html[data-theme="tableau"] .queue-panel,
+html[data-theme="tableau"] .history-panel,
+html[data-theme="tableau"] .results {
+  border-color: var(--line);
+}
+
+html[data-theme="tableau"] #btn-extract {
+  background: linear-gradient(180deg, #3b82f6, #2563eb);
+}
+
+html[data-theme="tableau"] .host-chip.is-on {
+  border-color: rgba(37, 99, 235, 0.45);
+  background: rgba(37, 99, 235, 0.08);
+}

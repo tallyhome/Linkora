@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v={{ app_version }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-console.css') }}?v={{ app_version }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme-tableau.css') }}?v={{ app_version }}">
 </head>
 <body>
   <div class="bg-atmosphere" aria-hidden="true"></div>
@@ -104,17 +105,18 @@
       <kbd>Ctrl K</kbd>
     </label>
     <div class="header-actions">
-      <button type="button" class="btn-help-round console-only" id="console-theme-toggle" aria-expanded="false" data-i18n-title="header.theme" title="Thème">
-        <svg class="console-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-      </button>
       <span id="provider-badge" class="provider-badge" hidden></span>
       <span id="tmdb-badge" class="provider-badge tmdb-badge" hidden></span>
-      <div class="theme-switch" role="group" data-i18n-aria="header.theme" aria-label="Thème">
-        <button type="button" class="theme-btn is-active" data-theme-set="linkora" data-i18n="header.themeDefault" data-i18n-title="header.themeDefaultTitle" title="Thème Linkora">Défaut</button>
-        <button type="button" class="theme-btn" data-theme-set="alldebrid" data-i18n="header.themeAmber" data-i18n-title="header.themeAmberTitle" title="Thème Ambre">Ambre</button>
-        <button type="button" class="theme-btn" data-theme-set="nocturne" data-i18n="header.themePro" data-i18n-title="header.themeProTitle" title="Thème Pro sombre">Pro</button>
-        <button type="button" class="theme-btn" data-theme-set="console" data-i18n="header.themeConsole" data-i18n-title="header.themeConsoleTitle" title="Thème Console">Console</button>
-      </div>
+      <label class="theme-menu">
+        <span class="theme-menu-label" data-i18n="header.theme">Thème</span>
+        <select id="header-theme" data-i18n-aria="header.theme" aria-label="Thème">
+          <option value="linkora" data-i18n="header.themeDefault">Défaut</option>
+          <option value="alldebrid" data-i18n="header.themeAmber">Ambre</option>
+          <option value="nocturne" data-i18n="header.themePro">Pro</option>
+          <option value="console" data-i18n="header.themeConsole">Console</option>
+          <option value="tableau" data-i18n="header.themeTableau">Tableau</option>
+        </select>
+      </label>
       <div class="lang-switch" role="group" data-i18n-aria="header.lang" aria-label="Langue">
         <button type="button" class="lang-btn is-active" data-locale-set="fr" data-i18n-title="header.langFrTitle" title="Français" aria-label="Français">
           <span class="lang-flag" aria-hidden="true">🇫🇷</span>
@@ -154,6 +156,12 @@
     </nav>
 
     <section id="tab-extract" class="app-tab-panel is-active" role="tabpanel">
+    <div class="tableau-hello tableau-only" id="tableau-hello">
+      <div>
+        <h2 id="tableau-hello-title">Bonjour</h2>
+        <p data-i18n="tableau.lead">Gérez vos récupérations, liens et profils Linkora.</p>
+      </div>
+    </div>
     <div class="console-kpis console-only" id="console-kpis">
       <article class="console-kpi">
         <span class="console-kpi-icon is-teal"><svg class="console-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
@@ -907,7 +915,7 @@
           <h2>Paramètres</h2>
           <dl class="help-dl">
             <dt>Thème</dt>
-            <dd data-i18n="help.themeAmberDesc">Linkora (défaut clair), Ambre (clair ambre / jaune) ou Pro (sombre dense). Couleur d’accent optionnelle. Le logo Linkora n’est pas modifiable.</dd>
+            <dd data-i18n="help.themeAmberDesc">Menu Thème en haut : Défaut, Ambre, Pro, Console ou Tableau. Couleur d’accent optionnelle. Le logo Linkora n’est pas modifiable.</dd>
             <dt>Sections Paramètres</dt>
             <dd>Compte (clés), Apparence, Récupération (mode d’extraction), Bibliothèque (TMDB / NAS), MAJ &amp; backup.</dd>
             <dt>Notifications</dt>
@@ -1034,6 +1042,7 @@
                 <option value="alldebrid" data-i18n="settings.themeAmber">Ambre (clair / jaune)</option>
                 <option value="nocturne" data-i18n="settings.themePro">Pro (sombre, dense)</option>
                 <option value="console" data-i18n="settings.themeConsole">Console (dashboard)</option>
+                <option value="tableau" data-i18n="settings.themeTableau">Tableau (dashboard clair)</option>
               </select>
             </label>
 

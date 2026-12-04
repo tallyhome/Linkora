@@ -166,16 +166,20 @@ def _ssl_ignore_enabled() -> bool:
         return False
 
 
+_HTTP = requests.Session()
+_HTTP.headers.update(HEADERS)
+
+
 def fetch_html(url: str) -> str:
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=25)
+        resp = _HTTP.get(url, timeout=25)
     except requests.exceptions.SSLError:
         # Repli sans vérification TLS uniquement si l'utilisateur l'a activé
         # (Paramètres → « Ignorer les erreurs SSL ») : sinon on remonte l'erreur.
         if not _ssl_ignore_enabled():
             raise
         warnings.filterwarnings("ignore", message="Unverified HTTPS request")
-        resp = requests.get(url, headers=HEADERS, timeout=25, verify=False)
+        resp = _HTTP.get(url, timeout=25, verify=False)
     resp.raise_for_status()
     resp.encoding = resp.apparent_encoding or "utf-8"
     return resp.text
@@ -524,7 +528,7 @@ def _extract_attr_urls(
     seen: set[str],
 ) -> None:
     """Liens rangés dans data-href / data-url plutôt que dans href."""
-    for tag in soup.find_all(True):
+    for tag in soup.select("[data-href], [data-url], [data-link], [data-clipboard-text]"):
         for attr in ("data-href", "data-url", "data-link", "data-clipboard-text"):
             raw = tag.get(attr)
             if not isinstance(raw, str) or not raw.strip().lower().startswith("http"):

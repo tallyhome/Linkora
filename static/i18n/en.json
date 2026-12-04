@@ -8,10 +8,12 @@
     "themeAmber": "Amber",
     "themePro": "Pro",
     "themeConsole": "Console",
+    "themeTableau": "Board",
     "themeDefaultTitle": "Linkora theme",
     "themeAmberTitle": "Amber theme",
     "themeProTitle": "Pro dark theme",
     "themeConsoleTitle": "Console theme",
+    "themeTableauTitle": "Board theme",
     "lang": "Language",
     "langFrTitle": "Français",
     "langEnTitle": "English",
@@ -233,7 +235,7 @@
     "updateTitle": "Updates",
     "footHtml": "Tip: the <strong>?</strong> button at the top right always reopens this page.",
     "loading": "Loading…",
-    "themeAmberDesc": "Linkora (default light), Amber (warm light / yellow) or Pro (dense dark). Optional accent color. The Linkora logo cannot be changed."
+    "themeAmberDesc": "Theme menu at the top: Default, Amber, Pro, Console or Board. Optional accent color. The Linkora logo cannot be changed."
   },
   "footer": {
     "tagline": "Linkora — local tool for extraction, debrid and smart renaming."
@@ -266,6 +268,7 @@
     "themeAmber": "Amber (light / yellow)",
     "themePro": "Pro (dark, dense)",
     "themeConsole": "Console (dashboard)",
+    "themeTableau": "Board (light dashboard)",
     "langFr": "Français",
     "langEn": "English",
     "accentLegend": "Accent color",
@@ -393,7 +396,13 @@
     "linkora": "Linkora",
     "alldebrid": "Amber",
     "nocturne": "Pro (dark)",
-    "console": "Console"
+    "console": "Console",
+    "tableau": "Board"
+  },
+  "tableau": {
+    "hello": "Hello",
+    "helloName": "Hello {name}",
+    "lead": "Manage your recoveries, links and Linkora profiles."
   },
   "langNames": {
     "fr": "Français",

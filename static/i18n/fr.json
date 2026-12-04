@@ -8,10 +8,12 @@
     "themeAmber": "Ambre",
     "themePro": "Pro",
     "themeConsole": "Console",
+    "themeTableau": "Tableau",
     "themeDefaultTitle": "Thème Linkora",
     "themeAmberTitle": "Thème Ambre",
     "themeProTitle": "Thème Pro sombre",
     "themeConsoleTitle": "Thème Console",
+    "themeTableauTitle": "Thème Tableau",
     "lang": "Langue",
     "langFrTitle": "Français",
     "langEnTitle": "English",
@@ -233,7 +235,7 @@
     "updateTitle": "Mises à jour",
     "footHtml": "Astuce : le bouton <strong>?</strong> en haut à droite rouvre toujours cette page.",
     "loading": "Chargement…",
-    "themeAmberDesc": "Linkora (défaut clair), Ambre (clair ambre / jaune) ou Pro (sombre dense). Couleur d’accent optionnelle. Le logo Linkora n’est pas modifiable."
+    "themeAmberDesc": "Menu Thème en haut : Défaut, Ambre, Pro, Console ou Tableau. Couleur d’accent optionnelle. Le logo Linkora n’est pas modifiable."
   },
   "footer": {
     "tagline": "Linkora — outil local d’extraction, débridage et renommage intelligent."
@@ -266,6 +268,7 @@
     "themeAmber": "Ambre (clair / jaune)",
     "themePro": "Pro (sombre, dense)",
     "themeConsole": "Console (dashboard)",
+    "themeTableau": "Tableau (dashboard clair)",
     "langFr": "Français",
     "langEn": "English",
     "accentLegend": "Couleur d’accent",
@@ -393,7 +396,13 @@
     "linkora": "Linkora",
     "alldebrid": "Ambre",
     "nocturne": "Pro (sombre)",
-    "console": "Console"
+    "console": "Console",
+    "tableau": "Tableau"
+  },
+  "tableau": {
+    "hello": "Bonjour",
+    "helloName": "Bonjour {name}",
+    "lead": "Gérez vos récupérations, liens et profils Linkora."
   },
   "langNames": {
     "fr": "Français",

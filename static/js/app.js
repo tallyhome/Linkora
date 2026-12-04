@@ -319,8 +319,8 @@
     const n = boxes.filter((box) => box.checked).length;
     const countEl = document.getElementById("host-picker-count");
     if (countEl) {
-      countEl.textContent =
-        n === 1 ? t("extract.hostsSelectedOne") : t("extract.hostsSelected", { n });
+      const label = n === 1 ? t("extract.hostsSelectedOne") : t("extract.hostsSelected", { n });
+      if (!label.startsWith("extract.")) countEl.textContent = label;
     }
     boxes.forEach((box) => box.closest(".host-chip")?.classList.toggle("is-on", box.checked));
     if (useAllHostsInput && boxes.length) {
@@ -632,6 +632,7 @@
             `<option value="${escapeHtml(p.id)}"${p.id === active ? " selected" : ""}>${escapeHtml(p.name)}</option>`
         )
         .join("");
+    syncTableauHello();
   }
 
   function renderQueue() {
@@ -1477,25 +1478,42 @@
 
   function normalizeTheme(theme) {
     if (theme === "lienlab") return "linkora";
-    return ["linkora", "alldebrid", "nocturne", "console"].includes(theme) ? theme : "linkora";
+    return ["linkora", "alldebrid", "nocturne", "console", "tableau"].includes(theme)
+      ? theme
+      : "linkora";
   }
 
   function normalizeLocale(locale) {
     return locale === "en" ? "en" : "fr";
   }
 
+  function isShellTheme(theme) {
+    return theme === "console" || theme === "tableau";
+  }
+
+  function syncTableauHello() {
+    const title = document.getElementById("tableau-hello-title");
+    if (!title) return;
+    const selected = profileSelect?.selectedOptions?.[0];
+    const name = selected && selected.value ? selected.textContent.trim() : "";
+    title.textContent = name ? t("tableau.helloName", { name }) : t("tableau.hello");
+  }
+
   function applyTheme(theme) {
     const value = normalizeTheme(theme);
-    document.documentElement.setAttribute("data-theme", value);
-    document.querySelectorAll("[data-theme-set]").forEach((btn) => {
-      const key = btn.dataset.themeSet === "lienlab" ? "linkora" : btn.dataset.themeSet;
-      btn.classList.toggle("is-active", key === value);
-    });
+    const root = document.documentElement;
+    root.setAttribute("data-theme", value);
+    if (isShellTheme(value)) root.setAttribute("data-shell", "1");
+    else root.removeAttribute("data-shell");
+    const headerTheme = document.getElementById("header-theme");
+    if (headerTheme) headerTheme.value = value;
     if (uiThemeSelect) uiThemeSelect.value = value;
-    if (value === "console") {
+    if (isShellTheme(value)) {
       setHistoryOpen(true);
       refreshConsoleKpis();
+      refreshConsoleChrome();
     }
+    syncTableauHello();
   }
 
   async function applyLocale(locale, { persistToast = false } = {}) {
@@ -1507,6 +1525,7 @@
     document.title = t("meta.title");
     updateProviderBadge();
     syncHostPickerUi();
+    syncTableauHello();
     if (historyCount) {
       historyCount.textContent =
         historyItemsCount === 1
@@ -2826,8 +2845,8 @@
 
   document.getElementById("btn-settings").addEventListener("click", openSettings);
 
-  document.querySelectorAll("[data-theme-set]").forEach((btn) => {
-    btn.addEventListener("click", () => persistTheme(btn.dataset.themeSet));
+  document.getElementById("header-theme")?.addEventListener("change", (event) => {
+    persistTheme(event.target.value);
   });
   document.querySelectorAll("[data-locale-set]").forEach((btn) => {
     btn.addEventListener("click", () => persistLocale(btn.dataset.localeSet));
@@ -3221,7 +3240,7 @@
       setUseAllHosts(allHosts);
       if (!allHosts) setHosts(data.hosts || data.host || "");
       refreshConsoleExtractCount();
-      if (document.documentElement.dataset.theme === "console") {
+      if (isShellTheme(document.documentElement.dataset.theme)) {
         closeHistoryDetails();
         renderResults({
           source_url: data.source_url,
@@ -3346,23 +3365,6 @@
       ? document.getElementById(target[1])
       : document.querySelector(target[2]);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  const consoleThemeToggle = document.getElementById("console-theme-toggle");
-  const themeSwitchEl = document.querySelector(".theme-switch");
-  function setConsoleThemeMenu(open) {
-    themeSwitchEl?.classList.toggle("is-open", open);
-    consoleThemeToggle?.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  consoleThemeToggle?.addEventListener("click", (event) => {
-    event.stopPropagation();
-    setConsoleThemeMenu(!themeSwitchEl?.classList.contains("is-open"));
-  });
-  document.addEventListener("click", (event) => {
-    if (!themeSwitchEl?.classList.contains("is-open")) return;
-    if (event.target.closest("[data-theme-set]") || !event.target.closest(".theme-switch")) {
-      setConsoleThemeMenu(false);
-    }
   });
 
   const consoleSearch = document.getElementById("console-search");
@@ -5652,6 +5654,7 @@
   syncAddHostButton();
 
   profileSelect?.addEventListener("change", async () => {
+    syncTableauHello();
     const id = profileSelect.value;
     if (!id) {
       if (settings) settings.active_profile_id = "";

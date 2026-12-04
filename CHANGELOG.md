@@ -4,6 +4,21 @@ Toutes les dates en **2026**. Format inspiré de [Keep a Changelog](https://keep
 
 ---
 
+## [3.0.0] — 2026-12-04
+
+### Ajouté
+- Thème **Tableau** : dashboard clair, barre latérale, bandeau d’accueil, cartes
+- Menu **Thème** en haut de page, sur tous les thèmes (Défaut, Ambre, Pro, Console, Tableau)
+
+### Changé
+- Thème Tableau : l’historique est un bloc sous la file d’attente
+
+### Amélioré
+- Les pages sont téléchargées en réutilisant la connexion
+- Les liens cachés (`data-href`, `data-url`) sont lus sans parcourir toute la page
+
+---
+
 ## [2.16.1] — 2026-10-11
 
 ### Changé
