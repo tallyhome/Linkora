@@ -4,6 +4,14 @@ Toutes les dates en **2026**. Format inspiré de [Keep a Changelog](https://keep
 
 ---
 
+## [3.0.2] — 2026-12-06
+
+### Amélioré
+- Thème Tableau : le pied de page (connexion, parallèle, re-vérifications, template) est lisible sur fond clair
+- Thème Tableau : un espace sépare l’historique récent du pied de page
+
+---
+
 ## [3.0.1] — 2026-12-06
 
 ### Corrigé

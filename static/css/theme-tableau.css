@@ -144,6 +144,7 @@ html[data-theme="tableau"] #tab-extract .history-panel {
   grid-column: 1;
   grid-row: 6;
   margin-top: 16px;
+  margin-bottom: 28px;
   box-shadow: var(--shadow);
 }
 
@@ -180,4 +181,37 @@ html[data-theme="tableau"] .history-chevron {
 html[data-theme="tableau"] #history-panel.is-collapsed #console-history-all,
 html[data-theme="tableau"] #history-panel.is-collapsed .history-body {
   display: none !important;
+}
+
+html[data-theme="tableau"] main {
+  padding-bottom: 52px;
+}
+
+html[data-theme="tableau"] .site-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  min-height: 44px;
+  color: #334155;
+  box-shadow: 0 -10px 24px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="tableau"] .console-statusbar {
+  gap: 20px;
+}
+
+html[data-theme="tableau"] .console-status-item {
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+html[data-theme="tableau"] .console-status-item b,
+html[data-theme="tableau"] .console-status-item.is-conn {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+html[data-theme="tableau"] .console-status-item .console-dot {
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
 }
