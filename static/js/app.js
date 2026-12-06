@@ -2006,6 +2006,10 @@
       showToast("Rien à exporter pour cette page.");
       return;
     }
+    if (format === "jdownloader") {
+      await pushJDownloader(payload.links, payload.title || current?.title);
+      return;
+    }
     try {
       const { blob, filename } = await fetchExportBlobForPayload(payload, format, false);
       const a = document.createElement("a");
@@ -2039,16 +2043,70 @@
     }
   }
 
+  function jdDirectUrl(link) {
+    const direct = String(link?.real_url || "").trim();
+    const source = String(link?.url || "").trim();
+    const shown = String(link?.url_display || "").trim();
+    if (link?.resolve_status === "ok" && /^https?:\/\//i.test(direct)) return direct;
+    if (
+      link?.resolve_status === "ok" &&
+      /^https?:\/\//i.test(shown) &&
+      shown !== source
+    ) {
+      return shown;
+    }
+    if (/^https?:\/\//i.test(source)) return source;
+    if (/^https?:\/\//i.test(shown)) return shown;
+    return "";
+  }
+
   function jdownloaderLines(links) {
-    return (links || [])
-      .map((l) => {
-        const url = displayUrl(l);
-        if (!url) return "";
-        const name = displayName(l);
-        return name && name !== "—" ? `${url} | ${name}` : url;
-      })
-      .filter(Boolean)
-      .join("\n");
+    const seen = new Set();
+    const lines = [];
+    for (const link of links || []) {
+      const url = jdDirectUrl(link);
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      lines.push(url);
+    }
+    return lines.join("\n");
+  }
+
+  async function pushJDownloader(links, title) {
+    const text = jdownloaderLines(links);
+    if (!text) {
+      showToast("Aucun lien à envoyer.");
+      return false;
+    }
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+    let sent = false;
+    try {
+      const res = await fetch("/api/jdownloader/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          urls: text,
+          links,
+          package: title || current?.title || "Linkora",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      sent = res.ok && !!data.ok;
+    } catch {
+      sent = false;
+    }
+    const count = text.split("\n").filter(Boolean).length;
+    if (sent) showToast(`${count} lien(s) envoyé(s) à JDownloader.`);
+    else if (copied) {
+      showToast(`${count} lien(s) copié(s). JDownloader les prend s'il surveille le presse-papiers.`);
+    } else showToast("Envoi JD impossible.");
+    return sent || copied;
   }
 
   async function saveBatchHistory(bi) {
@@ -2102,6 +2160,14 @@
   async function downloadExport(format) {
     if (!current || !current.links?.length) {
       showToast("Rien à exporter.");
+      return;
+    }
+    if (format === "jdownloader") {
+      const sel = selectedLinks();
+      const links = (sel.length ? sel : current.links).filter(
+        (l) => !isMultiHostSession() || !l.is_mirror
+      );
+      await pushJDownloader(links, current.title);
       return;
     }
     try {
@@ -2658,17 +2724,8 @@
     if (copyJdBtn) {
       const bi = Number(copyJdBtn.dataset.copyBatchJd);
       const links = linksForBatchAction(bi);
-      const text = jdownloaderLines(links);
-      try {
-        await navigator.clipboard.writeText(text || "");
-        showToast(
-          links.some((l) => l.selected)
-            ? `${links.length} lien(s) JD (sélection) copiés.`
-            : "Format JDownloader copié (principaux)."
-        );
-      } catch {
-        showToast("Copie impossible.");
-      }
+      const batch = current?.batches?.[bi];
+      await pushJDownloader(links, batch?.title || current?.title);
       return;
     }
 
@@ -5572,22 +5629,7 @@
       showToast("Aucune sélection.");
       return;
     }
-    const text = jdownloaderLines(links);
-    try {
-      await navigator.clipboard.writeText(text);
-      // Fichier crawljob-like pour coller / importer
-      const blob = new Blob([text + "\n"], { type: "text/plain;charset=utf-8" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "linkora-jdownloader.txt";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 30_000);
-      showToast("Sélection JD copiée + fichier téléchargé.");
-    } catch {
-      showToast("Envoi JD impossible.");
-    }
+    await pushJDownloader(links, current?.title);
   });
 
   document.getElementById("btn-missing-episodes")?.addEventListener("click", async () => {

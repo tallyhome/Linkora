@@ -193,6 +193,7 @@ Chaque app envoie un ping anonyme vers **la même API** du site :
 
 ## Fait récemment
 
+- [x] v3.0.1 — historique Tableau repliable + liens JDownloader corrigés
 - [x] v3.0.0 — thème Tableau, menu des thèmes, historique sous la file
 - [x] v2.16.1 — nom d’extraction pris sur le slug de la page
 - [x] v2.16.0 — grille d’hébergeurs + extraction d’une page quelconque

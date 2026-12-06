@@ -864,20 +864,47 @@ def _build_csv(payload: dict) -> bytes:
     return buf.getvalue().encode("utf-8-sig")
 
 
-def _build_jdownloader(payload: dict) -> bytes:
-    """Format URL + nom suggéré (import manuel / scripts)."""
-    lines: list[str] = []
-    for link in payload["links"]:
-        url = _export_url(link)
-        if not url:
+def _jd_url(link: dict) -> str:
+    """Lien à donner à JDownloader : le lien direct débridé, sinon l’URL source."""
+    direct = (link.get("real_url") or "").strip()
+    source = (link.get("url") or "").strip()
+    shown = (link.get("url_display") or "").strip()
+    if link.get("resolve_status") == "ok" and direct.lower().startswith("http"):
+        return direct
+    if (
+        link.get("resolve_status") == "ok"
+        and shown.lower().startswith("http")
+        and shown != source
+    ):
+        return shown
+    if source.lower().startswith("http"):
+        return source
+    if shown.lower().startswith("http"):
+        return shown
+    return ""
+
+
+def _jd_urls(links: list) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for link in links or []:
+        if not isinstance(link, dict):
             continue
-        name = _display_name(link)
-        if name:
-            lines.append(f"{url} | {name}")
-        else:
-            lines.append(url)
-    header = "# Linkora — JDownloader / import\n# Format : URL | Nom suggéré\n\n"
-    return (header + "\n".join(lines)).encode("utf-8")
+        url = _jd_url(link)
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        out.append(url)
+    return out
+
+
+def _build_jdownloader(payload: dict) -> bytes:
+    """Une URL par ligne, sans nom collé : JDownloader ne lit que l’adresse."""
+    lines = _jd_urls(payload.get("links") or [])
+    text = "\n".join(lines)
+    if text:
+        text += "\n"
+    return text.encode("utf-8")
 
 
 def _build_html(payload: dict) -> bytes:
@@ -1106,6 +1133,42 @@ def _build_pdf_bytes(payload: dict) -> bytes:
 
     out = pdf.output()
     return out if isinstance(out, (bytes, bytearray)) else bytes(out)
+
+
+@app.post("/api/jdownloader/add")
+def api_jdownloader_add():
+    """Envoie les liens au JDownloader local (port 9666)."""
+    import requests as http
+
+    data = request.get_json(silent=True) or {}
+    urls = _jd_urls(data.get("links") or [])
+    if not urls:
+        raw = data.get("urls") or ""
+        if isinstance(raw, list):
+            candidates = [str(item).strip() for item in raw]
+        else:
+            candidates = [line.strip() for line in str(raw).splitlines()]
+        seen: set[str] = set()
+        for line in candidates:
+            if not line.lower().startswith("http") or line in seen:
+                continue
+            seen.add(line.split()[0])
+            urls.append(line.split()[0])
+    if not urls:
+        return jsonify({"ok": False, "error": "Aucun lien."}), 400
+    package = (data.get("package") or data.get("title") or "Linkora").strip() or "Linkora"
+    body = {"urls": "\r\n".join(urls), "source": "Linkora", "package": package}
+    last_error = "JDownloader injoignable."
+    for path in ("/flash/add", "/flashgot"):
+        try:
+            resp = http.post(f"http://127.0.0.1:9666{path}", data=body, timeout=2.5)
+        except http.RequestException as exc:
+            last_error = str(exc)
+            continue
+        if resp.status_code < 400:
+            return jsonify({"ok": True, "count": len(urls), "via": path})
+        last_error = f"HTTP {resp.status_code}"
+    return jsonify({"ok": False, "error": last_error, "count": len(urls)}), 502
 
 
 @app.post("/api/export/jdownloader")

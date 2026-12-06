@@ -4,6 +4,14 @@ Toutes les dates en **2026**. Format inspiré de [Keep a Changelog](https://keep
 
 ---
 
+## [3.0.1] — 2026-12-06
+
+### Corrigé
+- Thème Tableau : l’historique récent se ferme et se rouvre
+- JDownloader reçoit le lien direct, une adresse par ligne (plus de `url | nom`)
+
+---
+
 ## [3.0.0] — 2026-12-04
 
 ### Ajouté

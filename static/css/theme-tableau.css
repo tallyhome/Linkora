@@ -167,3 +167,17 @@ html[data-theme="tableau"] .host-chip.is-on {
   border-color: rgba(37, 99, 235, 0.45);
   background: rgba(37, 99, 235, 0.08);
 }
+
+html[data-theme="tableau"] .history-toggle {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+html[data-theme="tableau"] .history-chevron {
+  display: block;
+}
+
+html[data-theme="tableau"] #history-panel.is-collapsed #console-history-all,
+html[data-theme="tableau"] #history-panel.is-collapsed .history-body {
+  display: none !important;
+}
