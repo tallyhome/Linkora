@@ -193,6 +193,7 @@ Chaque app envoie un ping anonyme vers **la même API** du site :
 
 ## Fait récemment
 
+- [x] v3.1.0 — consigne de renommage en français + `*` dans le titre forcé
 - [x] v3.0.2 — pied de page Tableau lisible, espace sous l’historique
 - [x] v3.0.1 — historique Tableau repliable + liens JDownloader corrigés
 - [x] v3.0.0 — thème Tableau, menu des thèmes, historique sous la file

@@ -4,6 +4,14 @@ Toutes les dates en **2026**. Format inspiré de [Keep a Changelog](https://keep
 
 ---
 
+## [3.1.0] — 2026-12-15
+
+### Ajouté
+- Renommage : champ **Consigne**, une phrase en français comprise dans Linkora (sans service en ligne). Ex. `Sherif S01E01 - titre, supprime 1x** et Fr.DVDRIP…` → `Sherif S01E01 - Une.Bonne.Oeuvre.mp4`. Les chiffres viennent de chaque fichier (`1x01`, `2x02`…)
+- Titre forcé : une `*` recopie un chiffre du fichier. `Serif S*E**` sur `1x01.Une.Bonne.Oeuvre…` garde la fin du nom
+
+---
+
 ## [3.0.2] — 2026-12-06
 
 ### Amélioré

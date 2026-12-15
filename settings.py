@@ -597,6 +597,7 @@ def _normalize_rename_memory(raw) -> dict:
         out[k[:480]] = {
             "force_title": str(val.get("force_title") or "").strip()[:200],
             "remove_words": str(val.get("remove_words") or "").strip()[:300],
+            "instruction": str(val.get("instruction") or "").strip()[:400],
         }
         if len(out) >= 80:
             break
@@ -606,35 +607,43 @@ def _normalize_rename_memory(raw) -> dict:
 def get_rename_memory(folder: str) -> dict:
     key = _folder_memory_key(folder)
     if not key:
-        return {"force_title": "", "remove_words": ""}
+        return {"force_title": "", "remove_words": "", "instruction": ""}
     mem = load_settings().get("rename_memory") or {}
     entry = mem.get(key) if isinstance(mem, dict) else None
     if not isinstance(entry, dict):
-        return {"force_title": "", "remove_words": ""}
+        return {"force_title": "", "remove_words": "", "instruction": ""}
     return {
         "force_title": str(entry.get("force_title") or "").strip(),
         "remove_words": str(entry.get("remove_words") or "").strip(),
+        "instruction": str(entry.get("instruction") or "").strip(),
     }
 
 
-def save_rename_memory(folder: str, *, force_title: str = "", remove_words: str = "") -> dict:
+def save_rename_memory(
+    folder: str,
+    *,
+    force_title: str = "",
+    remove_words: str = "",
+    instruction: str = "",
+) -> dict:
     key = _folder_memory_key(folder)
     if not key:
-        return {"force_title": "", "remove_words": ""}
+        return {"force_title": "", "remove_words": "", "instruction": ""}
     current = load_settings()
     mem = dict(current.get("rename_memory") or {})
     force = (force_title or "").strip()[:200]
     remove = (remove_words or "").strip()[:300]
-    if not force and not remove:
+    text = (instruction or "").strip()[:400]
+    if not force and not remove and not text:
         mem.pop(key, None)
     else:
-        mem[key] = {"force_title": force, "remove_words": remove}
+        mem[key] = {"force_title": force, "remove_words": remove, "instruction": text}
         # LRU approximatif : tronquer si trop d’entrées
         if len(mem) > 80:
             mem = dict(list(mem.items())[-80:])
     current["rename_memory"] = mem
     save_settings(current)
-    return {"force_title": force, "remove_words": remove}
+    return {"force_title": force, "remove_words": remove, "instruction": text}
 
 
 def get_update_manifest_url() -> str:

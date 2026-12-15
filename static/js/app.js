@@ -5303,6 +5303,7 @@
   const renameCheckAll = document.getElementById("rename-check-all");
   const renameForceTitle = document.getElementById("rename-force-title");
   const renameRemoveWords = document.getElementById("rename-remove-words");
+  const renameInstruction = document.getElementById("rename-instruction");
   const btnRenameSuggestTitle = document.getElementById("btn-rename-suggest-title");
   const btnRenameRebuild = document.getElementById("btn-rename-rebuild");
   let renameItems = [];
@@ -5370,6 +5371,9 @@
     if (renameRemoveWords && data.remove_words != null && !preserveChecks) {
       renameRemoveWords.value = data.remove_words || "";
     }
+    if (renameInstruction && data.instruction != null && !preserveChecks) {
+      renameInstruction.value = data.instruction || "";
+    }
     // Si mémoire vide mais suggestion dispo, préremplir le champ titre
     if (renameForceTitle && !renameForceTitle.value.trim() && renameSuggestedTitle) {
       renameForceTitle.placeholder = `Ex. ${renameSuggestedTitle}`;
@@ -5383,7 +5387,10 @@
       (renameSuggestedTitle
         ? ` · suggestion titre : <strong>${escapeHtml(renameSuggestedTitle)}</strong>`
         : "") +
-      `<br><span class="field-hint">Décochez les fichiers à ignorer. « Recalculer » n’applique le titre forcé / retraits qu’aux lignes cochées.</span>`;
+      (data.instruction_summary
+        ? `<br><span class="field-hint">Consigne comprise : ${escapeHtml(data.instruction_summary)}.</span>`
+        : "") +
+      `<br><span class="field-hint">Décochez les fichiers à ignorer. « Recalculer » applique la consigne, le titre forcé et les retraits aux lignes cochées.</span>`;
 
     renameBody.innerHTML = renameItems.length
       ? renameItems
@@ -5461,6 +5468,7 @@
           items: renameItems,
           force_title: renameForceTitle?.value?.trim() || "",
           remove_words: renameRemoveWords?.value?.trim() || "",
+          instruction: renameInstruction?.value?.trim() || "",
           selected_indexes: indexes,
         }),
       });
@@ -5475,6 +5483,7 @@
           folder: renameFolderPath,
           force_title: renameForceTitle?.value || "",
           remove_words: renameRemoveWords?.value || "",
+          instruction: renameInstruction?.value || "",
         },
         { preserveChecks: true }
       );
@@ -5499,6 +5508,7 @@
           recursive: renameRecursive?.checked || false,
           force_title: renameForceTitle?.value?.trim() || "",
           remove_words: renameRemoveWords?.value?.trim() || "",
+          instruction: renameInstruction?.value?.trim() || "",
         }),
       });
       const data = await res.json();
@@ -5538,6 +5548,7 @@
           folder: renameFolderPath || renameFolder?.value?.trim() || "",
           force_title: renameForceTitle?.value?.trim() || "",
           remove_words: renameRemoveWords?.value?.trim() || "",
+          instruction: renameInstruction?.value?.trim() || "",
         }),
       });
       const data = await res.json();

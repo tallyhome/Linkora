@@ -1843,6 +1843,7 @@ def rename_scan():
     template_id = (data.get("template") or "").strip() or app_settings.get_rename_template()
     force_title = (data.get("force_title") or "").strip()
     remove_words = (data.get("remove_words") or "").strip()
+    instruction = (data.get("instruction") or "").strip()
     if not folder:
         return jsonify({"error": "Indiquez un dossier."}), 400
     # Mémoire dossier : préremplir si le client n’envoie rien
@@ -1851,6 +1852,8 @@ def rename_scan():
         force_title = memory.get("force_title") or ""
     if not remove_words:
         remove_words = memory.get("remove_words") or ""
+    if not instruction:
+        instruction = memory.get("instruction") or ""
     try:
         items = smart_naming.scan_folder(
             folder,
@@ -1858,6 +1861,7 @@ def rename_scan():
             template_id=template_id,
             force_title=force_title,
             remove_words=remove_words,
+            instruction=instruction,
         )
     except FileNotFoundError as exc:
         return jsonify({"error": str(exc)}), 404
@@ -1873,6 +1877,8 @@ def rename_scan():
             "template": template_id,
             "force_title": force_title,
             "remove_words": remove_words,
+            "instruction": instruction,
+            "instruction_summary": smart_naming.parse_rename_instruction(instruction).get("summary") or "",
             "suggested_title": suggested_title,
             "memory": memory,
         }
@@ -1889,6 +1895,7 @@ def rename_rebuild():
     template_id = (data.get("template") or "").strip() or app_settings.get_rename_template()
     force_title = (data.get("force_title") or "").strip()
     remove_words = (data.get("remove_words") or "").strip()
+    instruction = (data.get("instruction") or "").strip()
     selected = data.get("selected_indexes")
     indexes = None
     if isinstance(selected, list):
@@ -1904,6 +1911,7 @@ def rename_rebuild():
         remove_words=remove_words,
         template_id=template_id,
         selected_indexes=indexes,
+        instruction=instruction,
     )
     return jsonify(
         {
@@ -1912,6 +1920,8 @@ def rename_rebuild():
             "to_rename": sum(1 for i in rebuilt if not i.get("unchanged")),
             "force_title": force_title,
             "remove_words": remove_words,
+            "instruction": instruction,
+            "instruction_summary": smart_naming.parse_rename_instruction(instruction).get("summary") or "",
             "suggested_title": smart_naming.most_frequent_title(rebuilt),
         }
     )
@@ -1932,6 +1942,7 @@ def rename_apply():
             folder,
             force_title=(data.get("force_title") or "").strip(),
             remove_words=(data.get("remove_words") or "").strip(),
+            instruction=(data.get("instruction") or "").strip(),
         )
     return jsonify(result)
 

@@ -513,13 +513,18 @@
           </div>
         </div>
         <div class="rename-smart-bar" id="rename-smart-bar">
+          <label class="field rename-smart-field is-wide">
+            <span class="field-label">Consigne</span>
+            <input type="text" id="rename-instruction" placeholder="Sherif S01E01 - titre, supprime 1x** et Fr.DVDRIP.X264.Wawacity.vip" spellcheck="false" autocomplete="off">
+            <span class="field-hint">Une phrase en français, comprise dans Linkora. <code>S01E01</code> prend les chiffres de chaque fichier (<code>1x01</code>, <code>2x02</code>…), <code>1x**</code> est retiré, et le reste du titre est gardé. Mémorisée par dossier.</span>
+          </label>
           <label class="field rename-smart-field">
             <span class="field-label">Titre forcé (série / film)</span>
             <div class="rename-smart-row">
               <input type="text" id="rename-force-title" placeholder="Ex. Professor T" spellcheck="false" autocomplete="off">
               <button type="button" class="btn btn-ghost" id="btn-rename-suggest-title" title="Utiliser le titre le plus fréquent">Suggestion</button>
             </div>
-            <span class="field-hint">Remplace le titre détecté. Les codes <code>S04E04</code> sont conservés. Mémorisé par dossier.</span>
+            <span class="field-hint">Sans <code>*</code>, remplace tout le titre (les codes <code>S04E04</code> restent). Avec <code>*</code>, chaque étoile recopie un chiffre du fichier (le <code>x</code> et les points sont ignorés), puis le reste du nom est gardé. Ex. <code>Serif S*E**</code> sur <code>1x01.Une.Bonne.Oeuvre…</code> → <code>Serif S1E01.Une.Bonne.Oeuvre…</code>. Mémorisé par dossier.</span>
           </label>
           <label class="field rename-smart-field">
             <span class="field-label">Retirer mots / phrases</span>

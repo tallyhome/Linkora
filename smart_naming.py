@@ -636,6 +636,260 @@ def strip_remove_tokens(text: str, tokens: list[str]) -> str:
     return re.sub(r"\s+", " ", out).strip(" ._-")
 
 
+def expand_star_title(pattern: str, stem: str) -> str:
+    """Recopie le nom d'origine là où le titre forcé contient des *.
+
+    Chaque * prend un chiffre du fichier, en ignorant le reste (point, x, lettres).
+    La fin du nom, après le dernier chiffre utilisé, est gardée.
+    Ex. ``Serif S*E**`` + ``1x01.Une.Bonne.Oeuvre`` → ``Serif S1E01.Une.Bonne.Oeuvre``.
+    """
+    source = stem or ""
+    i = 0
+    n = len(source)
+    out: list[str] = []
+    j = 0
+    while j < len(pattern):
+        if pattern[j] != "*":
+            out.append(pattern[j])
+            j += 1
+            continue
+        need = 0
+        while j < len(pattern) and pattern[j] == "*":
+            need += 1
+            j += 1
+        taken = 0
+        while i < n and taken < need:
+            ch = source[i]
+            i += 1
+            if ch.isdigit():
+                out.append(ch)
+                taken += 1
+    if i < n:
+        out.append(source[i:])
+    return "".join(out)
+
+
+_INSTRUCTION_VERB = (
+    r"(?:supprime(?:r|z)?|retire(?:r|z)?|enl[eè]ve(?:r|z)?|vire(?:r|z)?|efface(?:r|z)?|sans)"
+)
+_INSTRUCTION_FORMAT = re.compile(
+    r"[Ss](?P<sw>\d{1,2}|\*+|#+|\[C\])[Ee](?P<ew>\d{1,2}|\*+|#+|\[C\])",
+)
+_EPISODE_CODE_RE = re.compile(r"(?<![0-9])(\d{1,2})[xX](\d{1,3})(?![0-9])")
+_EXISTING_TAG_RE = re.compile(r"(?<![A-Za-z0-9])[Ss]\d{1,2}[Ee]\d{1,3}(?![0-9])")
+
+
+def _episode_code_token(token: str) -> bool:
+    t = (token or "").strip().strip(".")
+    if not t:
+        return False
+    return bool(
+        re.fullmatch(
+            r"(?:\d{1,2}|\*+|n+)[xX](?:\d{1,3}|\*+|n+)",
+            t,
+            flags=re.IGNORECASE,
+        )
+    )
+
+
+def _clean_episode_rest(text: str) -> str:
+    out = (text or "").replace("_", " ")
+    out = re.sub(r"[.]+", ".", out)
+    out = re.sub(r"\s+", " ", out)
+    out = out.strip(" ._-")
+    return out.strip(".")
+
+
+def parse_rename_instruction(instruction: str) -> dict[str, Any]:
+    """Lit une consigne en français et en tire un plan de renommage.
+
+    Ex. ``Sherif S01E01 - titre, supprime 1x** et Fr.DVDRIP.X264.Wawacity.vip``.
+    Aucun service externe : verbes, format SxxExx et jokers seulement.
+    """
+    raw = re.sub(r"\s+", " ", (instruction or "").strip())
+    plan: dict[str, Any] = {
+        "understood": False,
+        "summary": "",
+        "series": "",
+        "season_width": 2,
+        "episode_width": 2,
+        "separator": " - ",
+        "keep_rest": True,
+        "drop_codes": False,
+        "literals": [],
+    }
+    if not raw:
+        return plan
+
+    clauses = [
+        part.strip()
+        for part in re.split(
+            rf"\s*,\s*|\s+et\s+(?={_INSTRUCTION_VERB}\b)",
+            raw,
+            flags=re.IGNORECASE,
+        )
+        if part.strip()
+    ]
+    mask_bits: list[str] = []
+    literals: list[str] = []
+    drop_codes = False
+    format_match = None
+
+    for clause in clauses:
+        verb = re.match(rf"^{_INSTRUCTION_VERB}\b\s*(?:les?\s+|la\s+|l['’])?(?P<body>.*)$", clause, re.I)
+        if verb:
+            body = verb.group("body").strip()
+            found = _INSTRUCTION_FORMAT.search(body)
+            if found and format_match is None:
+                format_match = found
+            for piece in re.split(r"\s+et\s+", body):
+                piece = re.split(
+                    r"\s+\b(?:car|parce que|puisqu(?:e|')|afin)\b",
+                    piece,
+                    maxsplit=1,
+                    flags=re.IGNORECASE,
+                )[0]
+                token = piece.strip(" .")
+                token = re.sub(
+                    r"^(?:les?|la|du|des|un|une|code|codes)\s+",
+                    "",
+                    token,
+                    flags=re.IGNORECASE,
+                ).strip()
+                if not token or token.casefold() in {"les", "la", "le", "aussi"}:
+                    continue
+                if _episode_code_token(token):
+                    drop_codes = True
+                    continue
+                if token.casefold() not in {item.casefold() for item in literals}:
+                    literals.append(token)
+            continue
+        titled = re.match(r"^(?:titre|s[ée]rie|nom|pr[ée]fixe)\s+(.+)$", clause, re.I)
+        mask_bits.append(titled.group(1).strip() if titled else clause)
+
+    mask = " ".join(mask_bits).strip()
+    mask_format = _INSTRUCTION_FORMAT.search(mask)
+    if mask_format:
+        format_match = mask_format
+    if format_match:
+        sw, ew = format_match.group("sw"), format_match.group("ew")
+        plan["season_width"] = len(sw) if sw.isdigit() else 2
+        plan["episode_width"] = len(ew) if ew.isdigit() else 2
+        if mask_format:
+            before = mask[: mask_format.start()]
+            after = mask[mask_format.end() :]
+        else:
+            before, after = mask, ""
+        series = re.sub(
+            r"^(?:mets|mettre|appelle(?:r)?|nomme(?:r)?|renomme(?:r)?(?:\s+en)?)\s+",
+            "",
+            before,
+            flags=re.IGNORECASE,
+        ).strip(" -")
+        plan["series"] = series
+        plan["keep_rest"] = not re.search(
+            r"\b(?:seulement|uniquement|sans le (?:reste|titre|nom))\b",
+            raw,
+            flags=re.IGNORECASE,
+        )
+        if re.search(r"\[N\]|\[nom\]|\btitre\b|\bnom\b|\breste\b", after, re.I) or "-" in after:
+            sep = " - " if "-" in after else " "
+            plan["separator"] = sep
+        elif plan["keep_rest"]:
+            plan["separator"] = " - " if " - " in mask else " "
+        plan["drop_codes"] = True
+    else:
+        plan["drop_codes"] = drop_codes
+        if mask and not literals:
+            plan["series"] = mask.strip(" -")
+
+    plan["literals"] = literals
+    plan["drop_codes"] = plan["drop_codes"] or drop_codes
+    plan["understood"] = bool(format_match or plan["series"] or literals or drop_codes)
+    if not plan["understood"]:
+        plan["summary"] = "Consigne non reconnue. Ex. Sherif S01E01 - titre, supprime 1x** et une phrase."
+        return plan
+
+    bits = []
+    if plan["series"]:
+        bits.append(plan["series"])
+    if format_match:
+        sample = f"S{1:0{plan['season_width']}d}E{1:0{plan['episode_width']}d}"
+        bits.append(f"format {sample} pris sur chaque fichier")
+    if plan["keep_rest"] and format_match:
+        bits.append("garde le titre de l’épisode")
+    removed = []
+    if plan["drop_codes"]:
+        removed.append("le code 1x**")
+    removed.extend(f"« {token} »" for token in literals)
+    if removed:
+        bits.append("retire " + " et ".join(removed))
+    plan["summary"] = ", ".join(bits)
+    return plan
+
+
+def apply_rename_instruction(
+    original: str,
+    instruction: str,
+    *,
+    remove_words: str | list | None = "",
+    season: int | None = None,
+    episode: int | None = None,
+    counter: int = 1,
+) -> tuple[str, dict[str, Any]]:
+    """Applique une consigne à un nom de fichier. Retourne (nom, plan)."""
+    plan = parse_rename_instruction(instruction)
+    src = Path(original or "")
+    stem = src.stem
+    ext = src.suffix
+    if not plan["understood"]:
+        return original, plan
+
+    found = _EPISODE_CODE_RE.search(stem)
+    if found:
+        season = int(found.group(1))
+        episode = int(found.group(2))
+    elif season is None or episode is None:
+        tag = _EXISTING_TAG_RE.search(stem)
+        if tag:
+            nums = re.findall(r"\d+", tag.group(0))
+            if len(nums) >= 2:
+                season, episode = int(nums[0]), int(nums[1])
+    if season is None or episode is None:
+        season, episode = 1, max(1, int(counter or 1))
+
+    rest = stem
+    for token in list(plan["literals"]) + parse_remove_tokens(remove_words):
+        if token:
+            rest = re.sub(re.escape(token), " ", rest, flags=re.IGNORECASE)
+    if plan["drop_codes"]:
+        rest = _EPISODE_CODE_RE.sub(" ", rest)
+        rest = _EXISTING_TAG_RE.sub(" ", rest)
+    rest = _clean_episode_rest(rest)
+    if not plan["keep_rest"]:
+        rest = ""
+
+    sw = max(1, int(plan["season_width"] or 2))
+    ew = max(1, int(plan["episode_width"] or 2))
+    if _INSTRUCTION_FORMAT.search(instruction or ""):
+        head = f"S{int(season):0{sw}d}E{int(episode):0{ew}d}"
+        series = str(plan["series"] or "").strip()
+        if series:
+            head = f"{series} {head}"
+        if rest:
+            suggested = f"{head}{plan['separator']}{rest}{ext}"
+        else:
+            suggested = f"{head}{ext}"
+    else:
+        suggested = f"{rest}{ext}" if rest else f"{stem}{ext}"
+        if plan["series"] and not rest:
+            suggested = f"{plan['series']}{ext}"
+        elif plan["series"]:
+            suggested = f"{plan['series']}{plan['separator']}{rest}{ext}"
+
+    return _safe_filename(suggested), plan
+
+
 def most_frequent_title(items: list[dict[str, Any]]) -> str:
     """Titre le plus fréquent parmi les items (séries / films)."""
     counts: dict[str, int] = {}
@@ -661,14 +915,64 @@ def apply_name_overrides(
     force_title: str = "",
     remove_words: str | list | None = "",
     template_id: str = "simple",
+    instruction: str = "",
+    counter: int = 1,
 ) -> dict[str, Any]:
     """
-    Recalcule le nom suggéré : titre forcé + retrait de mots/phrases.
-    Conserve type, saison, épisode (SxxExx).
+    Recalcule le nom suggéré : consigne, titre forcé, retrait de mots/phrases.
+    Conserve type, saison, épisode (SxxExx) quand la consigne ne s'en charge pas.
     """
     out = dict(info)
     tokens = parse_remove_tokens(remove_words)
     force = (force_title or "").strip()
+    text = (instruction or "").strip()
+    if text:
+        original = str(out.get("original") or "")
+        suggested, plan = apply_rename_instruction(
+            original,
+            text,
+            remove_words=remove_words,
+            season=out.get("season"),
+            episode=out.get("episode"),
+            counter=counter,
+        )
+        out["instruction"] = text
+        out["instruction_summary"] = plan.get("summary") or ""
+        if plan.get("understood") and original:
+            out["force_title"] = force
+            out["remove_words"] = ", ".join(tokens)
+            out["title"] = Path(suggested).stem
+            out["suggested"] = suggested
+            path = out.get("path")
+            if path:
+                file_src = Path(str(path))
+                target = file_src.with_name(out["suggested"])
+                out["target_path"] = str(target)
+                out["unchanged"] = file_src.name == out["suggested"]
+                out["conflict"] = target.exists() and target.resolve() != file_src.resolve()
+            return out
+    if "*" in force:
+        original = str(out.get("original") or "")
+        src = Path(original) if original else None
+        stem = src.stem if src else str(out.get("title") or "")
+        ext = src.suffix if src and src.suffix else Path(str(out.get("suggested") or "")).suffix
+        built = expand_star_title(force, stem)
+        built = strip_remove_tokens(built, tokens)
+        built = re.sub(r"\s+", " ", built).strip(" ._-") or "Sans titre"
+        out["title"] = built
+        out["year"] = out.get("year")
+        out["force_title"] = force
+        out["remove_words"] = ", ".join(tokens)
+        out["suggested"] = _safe_filename(built + ext)
+        path = out.get("path")
+        if path:
+            file_src = Path(str(path))
+            target = file_src.with_name(out["suggested"])
+            out["target_path"] = str(target)
+            out["unchanged"] = file_src.name == out["suggested"]
+            out["conflict"] = target.exists() and target.resolve() != file_src.resolve()
+        return out
+
     title = force if force else str(out.get("title") or "").strip()
     title = strip_remove_tokens(title, tokens) or (force if force else "Sans titre")
 
@@ -718,15 +1022,18 @@ def rebuild_items(
     remove_words: str | list | None = "",
     template_id: str = "simple",
     selected_indexes: list[int] | None = None,
+    instruction: str = "",
 ) -> list[dict[str, Any]]:
     """Applique les overrides sur une liste d’items (optionnellement indexés)."""
     selected = set(selected_indexes) if selected_indexes is not None else None
     out: list[dict[str, Any]] = []
+    counter = 0
     for i, item in enumerate(items):
         row = dict(item)
         if selected is not None and i not in selected:
             out.append(row)
             continue
+        counter += 1
         # Reprendre depuis l’original pour ne pas empiler les overrides
         original = str(row.get("original") or "")
         if original:
@@ -740,6 +1047,8 @@ def rebuild_items(
                 force_title=force_title,
                 remove_words=remove_words,
                 template_id=template_id,
+                instruction=instruction,
+                counter=counter,
             )
         )
     return out
@@ -752,6 +1061,7 @@ def scan_folder(
     template_id: str = "simple",
     force_title: str = "",
     remove_words: str | list | None = "",
+    instruction: str = "",
 ) -> list[dict[str, Any]]:
     """Scanne un dossier local et propose des renommages."""
     root = Path(folder).expanduser()
@@ -768,6 +1078,7 @@ def scan_folder(
         if p.suffix.lower() not in allowed:
             continue
         info = suggest_name(p.name, template_id=template_id)
+        counter = len(items) + 1
         row = {
             "original": p.name,
             "suggested": info["suggested"],
@@ -786,6 +1097,8 @@ def scan_folder(
             force_title=force_title,
             remove_words=remove_words,
             template_id=template_id,
+            instruction=instruction,
+            counter=counter,
         )
         items.append(row)
     return items
